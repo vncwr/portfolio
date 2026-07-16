@@ -1,19 +1,8 @@
 "use client";
-import { motion, useReducedMotion } from "@/lib/gsap-motion";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { motion } from "@/lib/gsap-motion";
 import { useCallback, useMemo, useRef, useState } from "react";
-
-const SECTION_ENTER = { opacity: 0, y: 50 };
-const ITEM_ENTER = { opacity: 0, y: 30 };
-const ITEM_VISIBLE = { opacity: 1, y: 0 };
-const ITEM_HOVER = {
-  y: -12,
-  scale: 1.02,
-  transition: { type: "spring" as const, stiffness: 240, damping: 18 },
-};
-const BUTTON_HOVER = { y: -2 };
-const BUTTON_TAP = { scale: 0.96 };
+import RevealText from "@/components/RevealText";
+import LatestWorks from "@/components/LatestWorks";
 
 const projectCards = [
   {
@@ -85,19 +74,19 @@ const projectCards = [
     status: "In Progress",
     url: "https://github.com/1vxw/AI_OCR_DESKTOPAPP",
   },
-    {
+  {
     title: "Facebook Messenger AI Chatbot",
     description:
       "This project was forked from another repository. I modified it to fit my needs because internet access is a big problem for me at school. Since I spend a lot of time on Messenger, I thought it would be convenient if I could do most of my work there, especially since sending messages on Messenger is free.",
-    tech: ["Node.js","JavaScript", "SQLite", "Azure", "Google Cloud Console APIs", "Namecheap DNS"],
+    tech: ["Node.js", "JavaScript", "SQLite", "Azure", "Google Cloud Console APIs", "Namecheap DNS"],
     status: "In Progress",
     url: "https://vance.api-vincepradas.site",
   },
-    {
+  {
     title: "Card Wars Kingdom Reversed Engineered Server",
     description:
-    "A reversed-engineered server for Card Wars Kingdom, designed for version 1.0.17 but it should also work with 1.19.1 available here: https://github.com/shishkabob27/CardWarsKingdom.",  
-    tech: ["Python","JavaScript", "SQLite", "Azure App Services", "Namecheap DNS"],
+      "A reversed-engineered server for Card Wars Kingdom, designed for version 1.0.17 but it should also work with 1.19.1 available here: https://github.com/shishkabob27/CardWarsKingdom.",
+    tech: ["Python", "JavaScript", "SQLite", "Azure App Services", "Namecheap DNS"],
     status: "In Progress",
     url: "https://github.com/1vxw/cardwars-kingdom-custom-server",
   },
@@ -135,25 +124,14 @@ const projectCards = [
   {
     title: "My Website Portfolio",
     description: "A portfolio of my web projects and development work.",
-    tech: [
-      "Next.js",
-      "TypeScript",
-      "Tailwind v4",
-      "Vercel",
-      "Animation Libraries",
-    ],
+    tech: ["Next.js", "TypeScript", "Tailwind v4", "Vercel", "Animation Libraries"],
     status: "Completed",
     url: "https://github.com/1vxw/csweekhackathon",
   },
   {
     title: "E-commerce Admin Web Panel",
     description: "An admin page for an ecommerce website using react (front-end)",
-    tech: [
-      "JavaSctipt",
-      "TypeScript",
-      "CSS",
-      "SCSS"
-    ],
+    tech: ["JavaSctipt", "TypeScript", "CSS", "SCSS"],
     status: "Completed",
     url: "https://github.com/1vxw/EcommerceWeb-Admin",
   },
@@ -167,33 +145,26 @@ const projectCards = [
   },
 ];
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "Completed":
-      return "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20";
-    case "In Progress":
-      return "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20";
-    case "Planning":
-      return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
-    default:
-      return "";
-  }
+const reveal = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, ease: "power3.out" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export default function Project() {
-  const prefersReducedMotion = useReducedMotion();
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const projectsPerPage = 6;
 
-  const { totalPages, currentProjects } = useMemo(() => {
+  const { totalPages, currentProjects, startIndex } = useMemo(() => {
     const computedTotalPages = Math.ceil(projectCards.length / projectsPerPage);
-    const startIndex = (currentPage - 1) * projectsPerPage;
-    const endIndex = startIndex + projectsPerPage;
+    const start = (currentPage - 1) * projectsPerPage;
 
     return {
       totalPages: computedTotalPages,
-      currentProjects: projectCards.slice(startIndex, endIndex),
+      currentProjects: projectCards.slice(start, start + projectsPerPage),
+      startIndex: start,
     };
   }, [currentPage, projectsPerPage]);
 
@@ -210,7 +181,6 @@ export default function Project() {
 
   const handlePageChange = useCallback((page: number) => {
     setCurrentPage(page);
-    // Scroll to top of projects section when page changes
     cardsContainerRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -218,213 +188,118 @@ export default function Project() {
   }, []);
 
   return (
-    <section id="projects" className="py-20 relative overflow-hidden">
-      {/* Background Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
-      <motion.div
-        aria-hidden="true"
-        className="absolute left-1/2 top-12 h-48 w-48 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl"
-        style={{ willChange: "transform, opacity" }}
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { scale: [0.9, 1.15, 0.9], opacity: [0.2, 0.5, 0.2] }
-        }
-        transition={
-          prefersReducedMotion
-            ? undefined
-            : { duration: 8, repeat: Infinity, ease: "easeInOut" }
-        }
-      />
+    <section id="projects" className="relative py-28 md:py-36">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div ref={cardsContainerRef} className="scroll-mt-24">
+          <motion.p className="mono-label text-muted-foreground" {...reveal}>
+            ( 02 ) — Work
+          </motion.p>
+          <RevealText className="font-display mt-6 max-w-3xl text-5xl sm:text-6xl md:text-7xl">
+            Latest deliveries.
+          </RevealText>
+          <motion.p
+            className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            {...reveal}
+          >
+            Work spanning web development, mobile apps, and emerging
+            technologies.
+          </motion.p>
 
-      <div className="container mx-auto px-6 md:px-8 lg:px-12 max-w-7xl relative z-10">
-        <motion.div
-          ref={cardsContainerRef}
-          initial={SECTION_ENTER}
-          whileInView={ITEM_VISIBLE}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          viewport={{ once: true, margin: "-50px" }}
-        >
-          {/* Header */}
-          <div className="text-center mb-16">
-            <motion.h2
-              className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              Featured Projects
-            </motion.h2>
-            <motion.p
-              className="text-muted-foreground text-lg max-w-2xl mx-auto"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              viewport={{ once: true }}
-            >
-              Explore my latest work spanning web development, mobile apps, and
-              emerging technologies
-            </motion.p>
-          </div>
+          <LatestWorks />
 
-          {/* Projects Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <motion.p
+            className="mono-label mt-20 text-muted-foreground"
+            {...reveal}
+          >
+            Selected projects
+          </motion.p>
+          <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
             {currentProjects.map((project, index) => (
-              <motion.div
+              <motion.article
                 key={project.title}
-                initial={ITEM_ENTER}
-                whileInView={ITEM_VISIBLE}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: 0.6,
-                  ease: "easeOut",
-                  delay: index * 0.1,
+                  ease: "power3.out",
+                  delay: (index % 3) * 0.08,
                 }}
-                viewport={{ once: true, margin: "-50px" }}
-                whileHover={ITEM_HOVER}
-                className="h-full group will-change-transform"
+                viewport={{ once: true, margin: "-60px" }}
+                onClick={() => handleCardClick(project.url!)}
+                className="group flex h-full cursor-pointer flex-col border-t border-border pt-5"
               >
-                <Card
-                  className="border border-border/50 bg-card/55 backdrop-blur-md h-full hover:shadow-[0_28px_80px_rgba(14,165,233,0.14)] hover:border-primary/30 transition-all duration-300 overflow-hidden relative cursor-pointer"
-                  onClick={() => handleCardClick(project.url!)}
-                >
-                  {/* Hover Gradient Effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300" />
+                <div className="mono-label flex items-center justify-between text-muted-foreground">
+                  <span>{String(startIndex + index + 1).padStart(2, "0")}</span>
+                  <span>{project.status}</span>
+                </div>
 
-                  <CardContent className="p-6 h-full flex flex-col relative z-10">
-                    {/* Status Badge and External Link Icon */}
-                    <div className="flex justify-between items-start mb-4">
-                      <Badge
-                        variant="outline"
-                        className={`${getStatusColor(project.status)} font-medium`}
-                      >
-                        {project.status}
-                      </Badge>
-                      <div className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors duration-300">
-                        <svg
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          className="w-full h-full"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
-                      </div>
-                    </div>
+                <h3 className="font-display mt-5 text-2xl transition-opacity duration-200 group-hover:opacity-70 sm:text-3xl">
+                  {project.title}
+                </h3>
 
-                    {/* Project Title */}
-                    <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors duration-300">
-                      {project.title}
-                    </h3>
+                <p className="mt-3 line-clamp-3 flex-grow text-sm leading-relaxed text-muted-foreground">
+                  {project.description}
+                </p>
 
-                    {/* Project Description */}
-                    <p className="text-muted-foreground text-sm leading-relaxed mb-6 flex-grow">
-                      {project.description}
-                    </p>
+                <div className="mono-label mt-6 flex flex-wrap gap-x-2 gap-y-1 text-muted-foreground">
+                  {project.tech.slice(0, 4).map((tech, i) => (
+                    <span key={tech} className="flex items-center gap-x-2">
+                      {i > 0 && <span aria-hidden="true">·</span>}
+                      {tech}
+                    </span>
+                  ))}
+                </div>
 
-                    {/* Tech Stack */}
-                    <div className="flex flex-wrap gap-2 mt-auto pt-4 border-t border-border/50">
-                      {project.tech.map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="secondary"
-                          className="text-xs px-2.5 py-1 bg-secondary/80 hover:bg-secondary transition-colors duration-200"
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                <span className="mono-label mt-5 inline-flex items-center gap-2 underline-offset-4 group-hover:underline">
+                  View project <span aria-hidden="true">↗</span>
+                </span>
+              </motion.article>
             ))}
           </div>
 
-          {/* Pagination Controls */}
           {totalPages > 1 && (
             <motion.div
-              className="flex justify-center items-center gap-2 mt-12"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
+              className="mono-label mt-16 flex flex-wrap items-center justify-center gap-4"
+              {...reveal}
             >
-              {/* Previous Button */}
-              <motion.button
+              <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-3 py-2 rounded-lg border border-border bg-background hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                whileHover={BUTTON_HOVER}
-                whileTap={BUTTON_TAP}
+                className="border border-border px-4 py-2 transition-colors hover:border-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-              </motion.button>
+                Prev
+              </button>
 
-              {/* Page Numbers */}
-              {paginationPages.map((page) => (
-                <motion.button
-                  key={page}
-                  onClick={() => handlePageChange(page)}
-                  className={`px-3 py-2 rounded-lg border transition-all duration-200 ${
-                    currentPage === page
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border bg-background hover:bg-accent"
-                  }`}
-                  whileHover={BUTTON_HOVER}
-                  whileTap={BUTTON_TAP}
-                >
-                  {page}
-                </motion.button>
-              ))}
+              <div className="flex gap-2">
+                {paginationPages.map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`px-3 py-2 transition-colors ${
+                      currentPage === page
+                        ? "bg-foreground text-background"
+                        : "border border-border hover:border-foreground"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
 
-              {/* Next Button */}
-              <motion.button
+              <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-3 py-2 rounded-lg border border-border bg-background hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                whileHover={BUTTON_HOVER}
-                whileTap={BUTTON_TAP}
+                className="border border-border px-4 py-2 transition-colors hover:border-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </motion.button>
+                Next
+              </button>
 
-              {/* Page Info */}
-              <div className="ml-4 text-sm text-muted-foreground">
-                Page {currentPage} of {totalPages} • {projectCards.length}{" "}
-                projects
-              </div>
+              <span className="text-muted-foreground">
+                {currentPage} / {totalPages} · {projectCards.length} projects
+              </span>
             </motion.div>
           )}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

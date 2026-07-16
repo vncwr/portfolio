@@ -1,10 +1,9 @@
 "use client";
 
-import { motion } from "@/lib/gsap-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggleButton } from "./ui/shadcn-io/ToggleButton";
-import logo from "@/assets/imgs/logo.png";
+import { scrollToId } from "@/lib/smooth-scroll";
 
 export default function Header() {
   const [hidden, setHidden] = useState(false);
@@ -16,12 +15,10 @@ export default function Header() {
 
   const navItems = useMemo(
     () => [
-      { href: "#hero", label: "Home" },
       { href: "#about", label: "About" },
       { href: "#projects", label: "Projects" },
       { href: "#skills", label: "Skills" },
       { href: "#services", label: "Services" },
-      { href: "#contact", label: "Contact" },
     ],
     []
   );
@@ -36,21 +33,21 @@ export default function Header() {
       tickingRef.current = true;
 
       requestAnimationFrame(() => {
-      const currentScrollY = window.scrollY;
-      const shouldHide =
-        currentScrollY > lastScrollYRef.current && currentScrollY > 100;
+        const currentScrollY = window.scrollY;
+        const shouldHide =
+          currentScrollY > lastScrollYRef.current && currentScrollY > 100;
 
-      setHidden((prev) => {
-        if (prev === shouldHide) return prev;
-        return shouldHide;
-      });
+        setHidden((prev) => {
+          if (prev === shouldHide) return prev;
+          return shouldHide;
+        });
 
-      if (menuOpenRef.current && shouldHide) {
-        setMenuOpen(false);
-      }
+        if (menuOpenRef.current && shouldHide) {
+          setMenuOpen(false);
+        }
 
-      lastScrollYRef.current = currentScrollY;
-      tickingRef.current = false;
+        lastScrollYRef.current = currentScrollY;
+        tickingRef.current = false;
       });
     };
 
@@ -101,7 +98,7 @@ export default function Header() {
   }, [navItems]);
 
   const scrollToSection = (href: string) => {
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    scrollToId(href);
     setMenuOpen(false);
   };
 
@@ -111,83 +108,63 @@ export default function Header() {
         hidden ? "-translate-y-full" : "translate-y-0"
       }`}
     >
-      <div className="flex w-full items-center justify-between border-b border-border/40 bg-background/55 px-4 py-2 shadow-[0_10px_30px_rgba(15,23,42,0.04)] backdrop-blur-xl dark:bg-background/45 dark:shadow-[0_10px_30px_rgba(2,6,23,0.22)]">
-        <motion.button
+      <div className="flex w-full items-center justify-between bg-background/85 px-4 py-3 backdrop-blur-sm sm:px-6">
+        <button
           type="button"
           onClick={() => scrollToSection("#hero")}
-          className="flex items-center gap-3 px-1 text-left"
-          whileHover={{ y: -1.5, scale: 1.01 }}
-          whileTap={{ scale: 0.98 }}
+          aria-label="Back to top"
+          className="mono-label flex h-9 w-9 items-center justify-center border border-foreground text-foreground transition-colors hover:bg-foreground hover:text-background"
         >
-          <div className="flex h-10 w-10 items-center justify-center">
-            <img
-              src={logo}
-              alt="Vince Pradas logo"
-              className="h-9 w-9 object-contain invert dark:invert-0"
-              loading="eager"
-              decoding="async"
-              draggable={false}
-            />
-          </div>
-          <div>
-            <div className="text-xs font-semibold tracking-[0.24em] text-foreground/90 sm:text-sm">
-              VINCE WARREN
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              Engineer • Designer • Builder
-            </div>
-          </div>
-        </motion.button>
+          VP
+        </button>
 
-        <nav className="hidden items-center gap-2 rounded-full border border-border/50 bg-background/50 p-1 md:flex">
+        <nav className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => {
             const sectionId = item.href.replace("#", "");
             const active = sectionId === activeSection;
 
             return (
-              <motion.button
+              <button
                 key={item.href}
                 type="button"
                 onClick={() => scrollToSection(item.href)}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-300 ${
-                  active
-                    ? "bg-foreground text-background shadow-sm"
-                    : "text-foreground/72 hover:bg-foreground/8 hover:text-foreground"
+                className={`mono-label transition-opacity duration-200 ${
+                  active ? "opacity-100 underline underline-offset-4" : "opacity-55 hover:opacity-100"
                 }`}
-                whileHover={{ y: -2, scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 340, damping: 20 }}
               >
                 {item.label}
-              </motion.button>
+              </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3 px-1">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => scrollToSection("#contact")}
+            className="btn-pill btn-pill-solid hidden !px-4 !py-2 sm:inline-flex"
+          >
+            Start a conversation
+          </button>
           <ThemeToggleButton />
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`rounded-lg p-2 transition-all duration-300 hover:bg-foreground/10 md:hidden ${
-              menuOpen ? "bg-foreground/10" : "hover:scale-105"
+            className={`border border-border p-2 transition-colors duration-300 hover:border-foreground md:hidden ${
+              menuOpen ? "bg-foreground text-background" : ""
             }`}
             aria-label="Toggle menu"
           >
-            <div className="relative h-5 w-5">
+            <div className="relative h-4 w-4">
               <Menu
-                size={18}
+                size={16}
                 className={`absolute inset-0 transition-all duration-300 ${
-                  menuOpen
-                    ? "rotate-90 scale-75 opacity-0"
-                    : "rotate-0 scale-100 opacity-100"
+                  menuOpen ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"
                 }`}
               />
               <X
-                size={18}
+                size={16}
                 className={`absolute inset-0 transition-all duration-300 ${
-                  menuOpen
-                    ? "rotate-0 scale-100 opacity-100"
-                    : "-rotate-90 scale-75 opacity-0"
+                  menuOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"
                 }`}
               />
             </div>
@@ -202,46 +179,38 @@ export default function Header() {
             : "max-h-0 -translate-y-2 opacity-0"
         }`}
       >
-        <nav className="w-full border-t border-border/40 bg-background/80 shadow-[0_10px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:shadow-[0_10px_24px_rgba(2,6,23,0.18)]">
-          <div className="space-y-4 px-4 py-6">
-            {navItems.map((item, index) => {
-              const active = activeSection === item.href.replace("#", "");
+        <nav className="w-full border-t border-border bg-background/95 backdrop-blur-sm">
+          <div className="space-y-1 px-5 py-6">
+            {[...navItems, { href: "#contact", label: "Contact" }].map(
+              (item, index) => {
+                const active = activeSection === item.href.replace("#", "");
 
-              return (
-                <div
-                  key={item.href}
-                  className={`transform transition-all duration-300 ${
-                    menuOpen
-                      ? "translate-x-0 opacity-100"
-                      : "translate-x-4 opacity-0"
-                  }`}
-                  style={{ transitionDelay: `${index * 50}ms` }}
-                >
-                  <a
-                    href={item.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setTimeout(() => scrollToSection(item.href), 150);
-                    }}
-                    className={`block w-full rounded-lg px-3 py-2.5 text-right text-base font-medium transition-all duration-200 ${
-                      active
-                        ? "bg-foreground text-background"
-                        : "text-foreground hover:bg-foreground/5 hover:text-foreground/80"
+                return (
+                  <div
+                    key={item.href}
+                    className={`transform transition-all duration-300 ${
+                      menuOpen
+                        ? "translate-x-0 opacity-100"
+                        : "translate-x-4 opacity-0"
                     }`}
+                    style={{ transitionDelay: `${index * 50}ms` }}
                   >
-                    <span className="inline-block transition-transform duration-200 hover:translate-x-1">
+                    <a
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTimeout(() => scrollToSection(item.href), 150);
+                      }}
+                      className={`mono-label block w-full py-2.5 text-right transition-opacity duration-200 ${
+                        active ? "opacity-100 underline underline-offset-4" : "opacity-55 hover:opacity-100"
+                      }`}
+                    >
                       {item.label}
-                    </span>
-                  </a>
-                </div>
-              );
-            })}
-
-            <div className="mt-4 border-t border-foreground/10 pt-4">
-              <div className="text-center text-xs text-foreground/50">
-                Full-Stack Developer • Ready to build something ambitious?
-              </div>
-            </div>
+                    </a>
+                  </div>
+                );
+              }
+            )}
           </div>
         </nav>
       </div>

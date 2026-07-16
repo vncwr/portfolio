@@ -1,8 +1,6 @@
 "use client";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { motion, useInView } from "@/lib/gsap-motion";
-import { useRef, useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { motion } from "@/lib/gsap-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -17,62 +15,58 @@ import {
 } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
 import LogoLoop from "@/components/LogoLoop";
+import RevealText from "@/components/RevealText";
+import { scrollToId } from "@/lib/smooth-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const techLogos = [
   {
-    node: <SiReact className="w-12 h-12" />,
+    node: <SiReact className="w-10 h-10" />,
     title: "React",
     href: "https://react.dev",
   },
   {
-    node: <SiNextdotjs className="w-12 h-12" />,
+    node: <SiNextdotjs className="w-10 h-10" />,
     title: "Next.js",
     href: "https://nextjs.org",
   },
   {
-    node: <SiTypescript className="w-12 h-12" />,
+    node: <SiTypescript className="w-10 h-10" />,
     title: "TypeScript",
     href: "https://www.typescriptlang.org",
   },
   {
-    node: <SiTailwindcss className="w-12 h-12" />,
+    node: <SiTailwindcss className="w-10 h-10" />,
     title: "Tailwind CSS",
     href: "https://tailwindcss.com",
   },
   {
-    node: <SiNodedotjs className="w-12 h-12" />,
+    node: <SiNodedotjs className="w-10 h-10" />,
     title: "Node.js",
     href: "https://nodejs.org",
   },
   {
-    node: <SiMongodb className="w-12 h-12" />,
+    node: <SiMongodb className="w-10 h-10" />,
     title: "MongoDB",
     href: "https://www.mongodb.com",
   },
   {
-    node: <SiExpress className="w-12 h-12" />,
+    node: <SiExpress className="w-10 h-10" />,
     title: "Express",
     href: "https://expressjs.com",
   },
   {
-    node: <FaAws className="w-12 h-12" />,
+    node: <FaAws className="w-10 h-10" />,
     title: "AWS",
     href: "https://aws.amazon.com",
   },
   {
-    node: <SiGit className="w-12 h-12" />,
+    node: <SiGit className="w-10 h-10" />,
     title: "Git",
     href: "https://git-scm.com",
   },
 ];
-
-const ANIMATION_CONFIG = {
-  staggerDelay: 0.15,
-  duration: 0.5,
-  ease: "easeOut",
-} as const;
 
 const techStack = [
   "React",
@@ -87,300 +81,407 @@ const techStack = [
   "REST API",
 ];
 
-const currentFocus = [
-  "Full-Stack Development",
-  "Performance Optimization",
-  "Clean Architecture",
-  "Developer Experience",
-  "System Design",
-  "Code Quality",
+/* --- Halftone card artwork (incredibles.dev style) --- */
+
+const PINKS = ["#f472b6", "#f78fc4", "#f9a8d4", "#fbc3de", "#fcd9e9", "#fde9f2"];
+
+function Halftone({ id }: { id: string }) {
+  return (
+    <defs>
+      <pattern
+        id={id}
+        width="7"
+        height="7"
+        patternUnits="userSpaceOnUse"
+      >
+        <circle cx="1.2" cy="1.2" r="1" fill="currentColor" opacity="0.14" />
+      </pattern>
+    </defs>
+  );
+}
+
+function StepsArt() {
+  return (
+    <svg viewBox="0 0 260 260" className="h-full w-full" aria-hidden="true">
+      <Halftone id="ht-steps" />
+      <rect width="260" height="260" fill="url(#ht-steps)" />
+      {PINKS.map((color, i) => (
+        <rect
+          key={color}
+          data-art
+          x={18 + i * 30}
+          y={18 + i * 30}
+          width="76"
+          height="76"
+          fill={color}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function DiamondArt() {
+  return (
+    <svg viewBox="0 0 260 260" className="h-full w-full" aria-hidden="true">
+      <Halftone id="ht-diamond" />
+      <rect width="260" height="260" fill="url(#ht-diamond)" />
+      {PINKS.map((color, i) => {
+        const size = 200 - i * 32;
+        return (
+          <rect
+            key={color}
+            data-art
+            x={130 - size / 2}
+            y={130 - size / 2}
+            width={size}
+            height={size}
+            fill={color}
+            transform="rotate(45 130 130)"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function RingsArt() {
+  return (
+    <svg viewBox="0 0 260 260" className="h-full w-full" aria-hidden="true">
+      <Halftone id="ht-rings" />
+      <rect width="260" height="260" fill="url(#ht-rings)" />
+      {PINKS.map((color, i) => (
+        <circle
+          key={color}
+          data-art
+          cx="130"
+          cy="130"
+          r={110 - i * 18}
+          fill={color}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function BarsArt() {
+  return (
+    <svg viewBox="0 0 260 260" className="h-full w-full" aria-hidden="true">
+      <Halftone id="ht-bars" />
+      <rect width="260" height="260" fill="url(#ht-bars)" />
+      {PINKS.slice(0, 5).map((color, i) => (
+        <rect
+          key={color}
+          data-art
+          x={22 + i * 45}
+          y={230 - (i + 1) * 40}
+          width="34"
+          height={(i + 1) * 40}
+          fill={color}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const principles = [
+  {
+    title: "Start to Finish",
+    desc: "From the first wireframe to deployment and DNS, I carry projects end to end without hand-offs or delays.",
+    Art: StepsArt,
+  },
+  {
+    title: "Performance",
+    desc: "Optimized, efficient builds. Fast first paint, smooth motion, and no wasted kilobytes.",
+    Art: BarsArt,
+  },
+  {
+    title: "Quality",
+    desc: "Clean, maintainable code with an architecture that stays understandable as the product grows.",
+    Art: RingsArt,
+  },
+  {
+    title: "Scalability",
+    desc: "Future-proof design — databases, APIs, and cloud infrastructure that survive real traffic.",
+    Art: DiamondArt,
+  },
 ];
 
-const developerPrinciples = [
-  { title: "Performance", desc: "Optimized & efficient" },
-  { title: "Security", desc: "Safe & reliable" },
-  { title: "Quality", desc: "Clean & maintainable" },
-  { title: "Scalability", desc: "Future-proof design" },
+/* Mini cards that fan out in the "See for yourself" panel */
+const miniProjects = [
+  { name: "Sandra's E-Commerce", x: -120, y: -60, r: -12 },
+  { name: "SmartQuiz", x: 110, y: -90, r: 9 },
+  { name: "NEMSU E-Learning", x: -80, y: 70, r: 7 },
+  { name: "Savince", x: 130, y: 40, r: -8 },
+  { name: "Manga Hook", x: 10, y: 110, r: 14 },
 ];
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: ANIMATION_CONFIG.staggerDelay },
-  },
-};
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: ANIMATION_CONFIG.duration,
-      ease: ANIMATION_CONFIG.ease,
-    },
-  },
+const reveal = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, ease: "power3.out" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export default function About() {
-  const svgContainerRef1 = useRef<HTMLDivElement>(null);
-  const svgContainerRef2 = useRef<HTMLDivElement>(null);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: "-80px" });
+  const scatterRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const container1 = svgContainerRef1.current;
-    const container2 = svgContainerRef2.current;
+  // Deck depth: as each card arrives, the cards underneath scale down,
+  // slide up, and mute — like incredibles.dev's stacking deck.
+  useLayoutEffect(() => {
+    const root = stackRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    if (!container1 && !container2) return;
+    const wraps = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-stack-wrap]")
+    );
 
-    const scrollContainer = document.querySelector(".overflow-y-auto");
+    const ctx = gsap.context(() => {
+      // Pinned headline reacts to the deck: slowly recedes as cards pile up.
+      if (deckRef.current && headRef.current) {
+        gsap.fromTo(
+          headRef.current,
+          { scale: 1, opacity: 1, yPercent: 0 },
+          {
+            scale: 0.88,
+            opacity: 0.35,
+            yPercent: -6,
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: deckRef.current,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: true,
+            },
+          }
+        );
+      }
 
-    const animateContainer = (container: HTMLDivElement) => {
-      const paths = container.querySelectorAll("path");
-      paths.forEach((path, index) => {
-        const pathLength = path.getTotalLength();
+      // Halftone artwork pops in shape-by-shape as each card arrives.
+      wraps.forEach((wrap) => {
+        const shapes = wrap.querySelectorAll<SVGElement>("[data-art]");
+        if (!shapes.length) return;
 
-        gsap.set(path, {
-          strokeDasharray: pathLength,
-          strokeDashoffset: pathLength,
-        });
-
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: container,
-            scroller: scrollContainer,
-            start: "top 80%",
-            end: "bottom 20%",
-            scrub: 0.5,
-            markers: false,
-          },
-          delay: index * 0.1,
-        });
+        gsap.fromTo(
+          shapes,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.01,
+            stagger: 0.14,
+            ease: "none",
+            scrollTrigger: {
+              trigger: wrap,
+              start: "top 70%",
+              once: true,
+            },
+          }
+        );
       });
-    };
 
-    if (container1) animateContainer(container1);
-    if (container2) animateContainer(container2);
+      wraps.forEach((wrap, j) => {
+        for (let i = 0; i < j; i++) {
+          const depth = j - i;
+          const coveredCard = wraps[i].querySelector("[data-stack-card]");
+          if (!coveredCard) continue;
 
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
+          gsap.to(coveredCard, {
+            scale: 1 - depth * 0.05,
+            y: depth * -30,
+            filter: "grayscale(1)",
+            opacity: 0.9,
+            transformOrigin: "center top",
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: wrap,
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            },
+          });
+        }
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  useLayoutEffect(() => {
+    const panel = scatterRef.current;
+    if (!panel) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cards = panel.querySelectorAll<HTMLElement>("[data-scatter]");
+
+    const ctx = gsap.context(() => {
+      cards.forEach((card, i) => {
+        const target = miniProjects[i];
+        gsap.fromTo(
+          card,
+          { x: 0, y: 0, rotation: 0 },
+          {
+            x: target.x,
+            y: target.y,
+            rotation: target.r,
+            ease: "none",
+            scrollTrigger: {
+              trigger: panel,
+              start: "top 85%",
+              end: "bottom 30%",
+              scrub: 1,
+            },
+          }
+        );
+      });
+    }, panel);
+
+    return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      id="about"
-      aria-label="About"
-      className="relative min-h-screen pt-24 md:pt-24"
-      ref={ref}
-    >
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-16 h-40 bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.10),transparent_65%)]"
-        animate={{ opacity: [0.35, 0.75, 0.35], y: [0, 12, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-      />
-      {/* SVG Background Line - Top Right */}
-      <div
-        ref={svgContainerRef1}
-        className="absolute top-20 right-20 pointer-events-none opacity-25"
-      >
-        <svg width="400" height="400" viewBox="0 0 400 400" fill="none">
-          <path d="M0,100 L400,100" stroke="#5984F8" strokeWidth="2" />
-          <path d="M0,200 L400,200" stroke="#5984F8" strokeWidth="2" />
-          <path d="M100,0 L100,400" stroke="#5984F8" strokeWidth="2" />
-          <path d="M200,0 L200,400" stroke="#5984F8" strokeWidth="2" />
-        </svg>
-      </div>
-
-      {/* SVG Background Line - Bottom Left */}
-      <div
-        ref={svgContainerRef2}
-        className="absolute bottom-20 left-50 pointer-events-none opacity-25"
-      >
-        <svg width="400" height="400" viewBox="0 0 400 400" fill="none">
-          <path d="M0,100 L400,100" stroke="#5984F8" strokeWidth="2" />
-          <path d="M0,200 L400,200" stroke="#5984F8" strokeWidth="2" />
-          <path d="M100,0 L100,400" stroke="#5984F8" strokeWidth="2" />
-          <path d="M200,0 L200,400" stroke="#5984F8" strokeWidth="2" />
-        </svg>
-      </div>
-
-      <div className="container mx-auto px-6 md:px-8 lg:px-12 max-w-7xl relative z-10">
-        <motion.div
-          className="space-y-16 md:space-y-20"
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
+    <section id="about" aria-label="About" className="relative pt-28 md:pt-36">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <motion.p className="mono-label text-muted-foreground" {...reveal}>
+          ( 01 ) — About
+        </motion.p>
+        <motion.p
+          className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+          {...reveal}
         >
-          {/* Header */}
-          <motion.div variants={itemVariants} className="space-y-4">
-            <motion.h1
-              className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
+          I step in on projects where execution matters — from e-commerce
+          platforms and university systems to mobile apps and AI-powered
+          tools.
+        </motion.p>
+      </div>
+
+      {/* Pinned headline with cards stacking over it */}
+      <div ref={deckRef} className="relative">
+        <div className="sticky top-0 z-0 flex h-screen items-center justify-center px-4">
+          <div ref={headRef} className="will-change-transform">
+            <RevealText className="font-display max-w-4xl text-center text-5xl sm:text-7xl md:text-8xl">
+              A dev you can count on.
+            </RevealText>
+          </div>
+        </div>
+
+        <div ref={stackRef} className="relative z-10">
+          {principles.map((principle, index) => (
+            <div
+              key={principle.title}
+              data-stack-wrap
+              className="sticky top-0 flex h-screen items-center justify-center px-4"
+              style={{ paddingTop: `${index * 26}px` }}
             >
-              {"<About />"}
-            </motion.h1>
-            <p className="text-base md:text-xl text-muted-foreground max-w-2xl">
-              Building digital experiences with precision and purpose
-            </p>
-          </motion.div>
-
-          {/* Main Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-            {/* Left Column */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* Profile Card */}
-              <motion.div variants={itemVariants}>
-                <Card className="border bg-background/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(14,165,233,0.10)]">
-                  <CardContent className="p-6 md:p-8">
-                    <div className="space-y-6">
-                      <div className="flex items-center gap-2 pb-4 border-b">
-                        <div className="w-2 h-2 rounded-full bg-foreground" />
-                        <div className="w-2 h-2 rounded-full bg-foreground/60" />
-                        <div className="w-2 h-2 rounded-full bg-foreground/30" />
-                      </div>
-
-                      <div className="space-y-3 text-sm md:text-base font-mono">
-                        <p>
-                          <span className="text-muted-foreground">const</span>{" "}
-                          <span className="font-semibold">Me</span> = {"{"}
-                        </p>
-                        <p className="pl-4">
-                          passion:{" "}
-                          <span className="text-muted-foreground">
-                            &quot;transforming ideas into elegant code&quot;
-                          </span>
-                          ,
-                        </p>
-                        <p className="pl-4">
-                          focus:{" "}
-                          <span className="text-muted-foreground">
-                            &quot;creating seamless experiences&quot;
-                          </span>
-                          ,
-                        </p>
-                        <p className="pl-4">
-                          philosophy:{" "}
-                          <span className="text-muted-foreground">
-                            &quot;clean, maintainable, scalable&quot;
-                          </span>
-                        </p>
-                        <p>{"}"}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              {/* Principles Grid */}
-              <motion.div variants={itemVariants} className="space-y-6">
-                <h2 className="text-2xl font-semibold">Core Principles</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {developerPrinciples.map((principle) => (
-                    <motion.div
-                      key={principle.title}
-                      whileHover={{ y: -8, scale: 1.03 }}
-                      transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                    >
-                      <Card className="border h-full bg-background/78 backdrop-blur-md">
-                        <CardContent className="p-4 md:p-5">
-                          <div className="space-y-2">
-                            <h3 className="font-semibold text-sm md:text-base">
-                              {principle.title}
-                            </h3>
-                            <p className="text-xs md:text-sm text-muted-foreground">
-                              {principle.desc}
-                            </p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
+              <div
+                data-stack-card
+                className="w-full max-w-sm rounded-2xl bg-popover p-5 shadow-[0_24px_80px_rgba(0,0,0,0.14)] sm:p-6"
+              >
+                <div className="aspect-square w-full overflow-hidden rounded-xl text-foreground">
+                  <principle.Art />
                 </div>
-              </motion.div>
+                <h3 className="font-display mt-6 text-3xl">
+                  {principle.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {principle.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* See for yourself / quote split panel */}
+      <div className="mx-auto mt-24 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div
+            ref={scatterRef}
+            className="relative flex min-h-[26rem] flex-col justify-between overflow-hidden border border-border p-8 sm:p-10"
+          >
+            <RevealText as="h3" className="font-display text-4xl sm:text-5xl">
+              See for yourself.
+            </RevealText>
+
+            {/* fanning mini cards */}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              {miniProjects.map((project) => (
+                <span
+                  key={project.name}
+                  data-scatter
+                  className="mono-label absolute border border-border bg-popover px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.10)]"
+                >
+                  {project.name}
+                </span>
+              ))}
             </div>
 
-            {/* Right Column */}
-            <div className="space-y-8">
-              {/* Tech Stack */}
-              <motion.div variants={itemVariants} className="space-y-6">
-                <h2 className="text-2xl font-semibold">Tech Stack</h2>
-                <div className="flex flex-wrap gap-2">
-                  {techStack.map((tech, index) => (
-                    <motion.div
-                      key={tech}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: index * 0.05, duration: 0.3 }}
-                      whileHover={{ y: -4, scale: 1.05 }}
-                    >
-                      <Badge
-                        variant="outline"
-                        className="px-3 py-1.5 text-xs md:text-sm font-medium bg-background"
-                      >
-                        {tech}
-                      </Badge>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Current Focus */}
-              <motion.div variants={itemVariants} className="space-y-6">
-                <h2 className="text-2xl font-semibold">Current Focus</h2>
-                <div className="space-y-2">
-                  {currentFocus.map((focus, index) => (
-                    <motion.div
-                      key={focus}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1, duration: 0.4 }}
-                      whileHover={{ x: 6, scale: 1.01 }}
-                      className="flex items-center gap-3 p-3 border rounded-2xl bg-background/75 backdrop-blur-sm"
-                    >
-                      <div className="w-1.5 h-1.5 bg-foreground rounded-full flex-shrink-0" />
-                      <span className="text-sm md:text-base">{focus}</span>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
+            <button
+              type="button"
+              onClick={() => scrollToId("projects")}
+              className="btn-pill btn-pill-solid relative z-10 self-start"
+            >
+              Browse the work
+            </button>
           </div>
 
-          {/* Logo Loop Section */}
-          <motion.div
-            variants={itemVariants}
-            className="space-y-8 pt-8 border-t"
-          >
-            <h2 className="text-2xl font-semibold text-center">
-              Technologies I Work With
-            </h2>
-          </motion.div>
+          <div className="invert-panel relative flex min-h-[26rem] items-center overflow-hidden p-8 sm:p-12">
+            <div>
+              <span className="font-display text-5xl leading-none" aria-hidden="true">
+                &ldquo;
+              </span>
+              <RevealText
+                as="p"
+                className="font-display text-3xl sm:text-4xl md:text-5xl"
+              >
+                Fast to ship, hard to break, easy to grow.
+              </RevealText>
+              <p className="mono-label mt-8 opacity-70">
+                — The philosophy behind every build
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Everyday stack */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <motion.div className="mt-24" {...reveal}>
+          <p className="mono-label text-muted-foreground">Everyday stack</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {techStack.map((tech) => (
+              <span
+                key={tech}
+                className="mono-label border border-border px-3 py-1.5 transition-colors duration-200 hover:border-foreground"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
         </motion.div>
       </div>
 
-      {/* Full-width Logo Loop - outside container */}
-      <div className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] py-8">
+      <motion.div className="mt-20 pb-8" {...reveal}>
+        <p className="mono-label mb-8 text-center text-muted-foreground">
+          Technologies I work with
+        </p>
         <LogoLoop
           logos={techLogos}
-          speed={120}
+          speed={110}
           direction="left"
-          logoHeight={48}
-          gap={40}
+          logoHeight={40}
+          gap={48}
           pauseOnHover
           scaleOnHover
           fadeOut
-          fadeOutColor="hsl(var(--background))"
+          fadeOutColor="var(--background)"
           ariaLabel="Technology stack"
         />
-      </div>
+      </motion.div>
     </section>
   );
 }
