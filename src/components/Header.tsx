@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggleButton } from "./ui/shadcn-io/ToggleButton";
 import { scrollToId } from "@/lib/smooth-scroll";
+import { useTheme } from "next-themes";
+import mlogo from "@/assets/imgs/mlogo.png";
 
 export default function Header() {
   const [hidden, setHidden] = useState(false);
@@ -12,6 +14,7 @@ export default function Header() {
   const lastScrollYRef = useRef(0);
   const tickingRef = useRef(false);
   const menuOpenRef = useRef(false);
+  const { resolvedTheme } = useTheme();
 
   const navItems = useMemo(
     () => [
@@ -26,6 +29,27 @@ export default function Header() {
   useEffect(() => {
     menuOpenRef.current = menuOpen;
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!resolvedTheme) return;
+    const img = new Image();
+    img.src = mlogo;
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      if (resolvedTheme === "dark") {
+        ctx.filter = "invert(1)";
+      }
+      ctx.drawImage(img, 0, 0);
+      const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (link) {
+        link.href = canvas.toDataURL("image/png");
+      }
+    };
+  }, [resolvedTheme]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -109,14 +133,14 @@ export default function Header() {
       }`}
     >
       <div className="flex w-full items-center justify-between bg-background/85 px-4 py-3 backdrop-blur-sm sm:px-6">
-        <button
-          type="button"
-          onClick={() => scrollToSection("#hero")}
-          aria-label="Back to top"
-          className="mono-label flex h-9 w-9 items-center justify-center border border-foreground text-foreground transition-colors hover:bg-foreground hover:text-background"
-        >
-          VP
-        </button>
+
+          <img
+            className="h-9 w-9 transition-[filter] duration-300"
+            src={mlogo}
+            alt="Logo"
+            style={{ filter: resolvedTheme === "dark" ? "invert(1)" : "none" }}
+          />
+
 
         <nav className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => {
