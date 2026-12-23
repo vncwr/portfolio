@@ -131,7 +131,7 @@ export default function Header() {
         hidden ? "-translate-y-full" : "translate-y-0"
       }`}
     >
-      <div className="flex w-full items-center justify-between bg-background/85 px-4 py-3 backdrop-blur-sm sm:px-6">
+      <div className="flex w-full items-center justify-between bg-background/55 bg-[radial-gradient(var(--dot-color)_1px,transparent_1px)] bg-[length:5px_5px] px-4 py-3 backdrop-blur-xl sm:px-6">
 
           <a
             href="#hero"
@@ -214,7 +214,7 @@ export default function Header() {
             : "max-h-0 -translate-y-2 opacity-0"
         }`}
       >
-        <nav className="w-full border-t border-border bg-background/95 backdrop-blur-sm">
+        <nav className="w-full border-t border-border bg-background/80 backdrop-blur-xl">
           <div className="space-y-1 px-5 py-6">
             {[...navItems, { href: "#contact", label: "Contact" }].map(
               (item, index) => {

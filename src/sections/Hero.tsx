@@ -69,11 +69,11 @@ export default function Hero() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative flex min-h-svh flex-col items-center justify-center px-4 pt-24 pb-24 text-center sm:px-6 lg:px-8"
+      className="relative flex min-h-svh flex-col items-center justify-center px-4 pt-24 max-lg:pt-16 pb-24 text-center sm:px-6 lg:px-8"
     >
       <div
         ref={innerRef}
-        className="mx-auto grid w-full max-w-6xl items-center gap-12 max-lg:gap-0 lg:grid-cols-[1.25fr_0.75fr]"
+        className="mx-auto grid w-full max-w-6xl items-center gap-12 max-lg:relative max-lg:-top-4 max-lg:gap-0 lg:grid-cols-[1.25fr_0.75fr]"
       >
         <div className="relative z-10 flex min-w-0 flex-col items-center lg:items-start lg:text-left">
           <motion.div
@@ -91,13 +91,13 @@ export default function Hero() {
           <RevealText
             as="h1"
             delay={0.15}
-            className="font-display mt-8 max-w-3xl text-[8.5vw] sm:text-7xl md:text-8xl lg:text-7xl xl:text-[5.25rem]"
+            className="font-display mt-8 max-sm:mt-4 max-w-3xl text-[8.5vw] sm:text-7xl md:text-8xl lg:text-7xl xl:text-[5.25rem]"
           >
             Full-stack developer who builds with care and delivers.
           </RevealText>
 
           <motion.p
-            className="mt-6 max-w-xl text-[0.8125rem] leading-relaxed sm:mt-8 text-muted-foreground sm:text-lg"
+            className="mt-6 max-sm:mt-4 max-w-xl text-[0.8125rem] leading-relaxed sm:mt-8 text-muted-foreground sm:text-lg"
             {...fadeUp(0.35)}
           >
             Hi, I&apos;m Vince Pradas — a full-stack developer shipping web and
@@ -106,7 +106,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.div
-            className="mt-10 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+            className="mt-10 max-sm:mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
             {...fadeUp(0.5)}
           >
             <button
@@ -147,7 +147,7 @@ export default function Hero() {
             alt="Illustration of Vince Pradas with arms crossed"
             width={864}
             height={1152}
-            className="relative h-auto w-full max-w-[280px] select-none [mask-image:linear-gradient(to_bottom,black_85%,transparent)] max-lg:[mask-image:linear-gradient(to_bottom,black_55%,transparent_88%)] sm:max-w-sm lg:max-w-md dark:drop-shadow-[0_0_24px_rgba(255,255,255,0.15)]"
+            className="relative h-auto w-full max-w-[210px] select-none [mask-image:linear-gradient(to_bottom,black_85%,transparent)] max-lg:[mask-image:linear-gradient(to_bottom,black_55%,transparent_88%)] sm:max-w-sm lg:max-w-md dark:drop-shadow-[0_0_24px_rgba(255,255,255,0.15)]"
             draggable={false}
           />
         </motion.div>
