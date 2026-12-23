@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState, type ElementType } from "react";
 import { motion } from "@/lib/gsap-motion";
 import RevealText from "@/components/RevealText";
 import { scrollToId } from "@/lib/smooth-scroll";
@@ -147,8 +147,21 @@ const scrollToContact = () => {
   scrollToId("contact");
 };
 
+const MotionCard = motion.div as ElementType;
+
 export default function Services() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 639px)").matches
+  );
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const servicesPerPage = 4;
 
   const totalPages = Math.ceil(services.length / servicesPerPage);
@@ -176,9 +189,20 @@ export default function Services() {
           practices.
         </motion.p>
 
-        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {currentServices.map((service, index) => (
-            <motion.div
+        <div
+          className="scrollbar-hide -mx-4 mt-16 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4"
+          onScroll={(event) => {
+            const track = event.currentTarget;
+            const max = track.scrollWidth - track.clientWidth;
+            if (max > 0) {
+              setActiveSlide(
+                Math.round((track.scrollLeft / max) * (services.length - 1))
+              );
+            }
+          }}
+        >
+          {(isMobile ? services : currentServices).map((service, index) => (
+            <MotionCard
               key={service.id}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -188,7 +212,7 @@ export default function Services() {
                 delay: index * 0.08,
               }}
               viewport={{ once: true, margin: "-60px" }}
-              className="flex h-full flex-col border border-border p-6 transition-colors duration-300 hover:border-foreground"
+              className="flex w-[85%] shrink-0 snap-start flex-col border border-border p-6 sm:h-full sm:w-auto transition-colors duration-300 hover:border-foreground"
             >
               <p className="mono-label text-muted-foreground">
                 {service.deliveryTime}
@@ -225,11 +249,16 @@ export default function Services() {
               >
                 Get started
               </button>
-            </motion.div>
+            </MotionCard>
           ))}
         </div>
 
+        <p className="mono-label mt-4 text-center text-muted-foreground sm:hidden">
+          Swipe &middot; {activeSlide + 1} / {services.length}
+        </p>
+
         {/* Pagination */}
+        <div className="hidden sm:block">
         <motion.div
           className="mono-label mt-12 flex flex-wrap items-center justify-center gap-4"
           {...reveal}
@@ -264,6 +293,8 @@ export default function Services() {
             Next
           </button>
         </motion.div>
+
+        </div>
 
         {/* CTA */}
         <motion.div
