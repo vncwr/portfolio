@@ -211,7 +211,7 @@ export default function Services() {
                 ease: "power3.out",
                 delay: index * 0.08,
               }}
-              viewport={{ once: true, margin: "-60px" }}
+              viewport={{ once: true, margin: isMobile ? "0px" : "-60px" }}
               className="flex w-[85%] shrink-0 snap-start flex-col border border-border p-6 sm:h-full sm:w-auto transition-colors duration-300 hover:border-foreground"
             >
               <p className="mono-label text-muted-foreground">
