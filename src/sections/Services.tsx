@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ElementType } from "react";
+import { useEffect, useRef, useState, type ElementType } from "react";
 import { motion } from "@/lib/gsap-motion";
 import RevealText from "@/components/RevealText";
 import { scrollToId } from "@/lib/smooth-scroll";
@@ -154,7 +154,7 @@ export default function Services() {
   const [isMobile, setIsMobile] = useState(
     () => window.matchMedia("(max-width: 639px)").matches
   );
-  const [activeSlide, setActiveSlide] = useState(0);
+  const slideCounterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 639px)");
@@ -195,9 +195,7 @@ export default function Services() {
             const track = event.currentTarget;
             const max = track.scrollWidth - track.clientWidth;
             if (max > 0) {
-              setActiveSlide(
-                Math.round((track.scrollLeft / max) * (services.length - 1))
-              );
+              const slide = Math.round((track.scrollLeft / max) * (services.length - 1)); if (slideCounterRef.current) slideCounterRef.current.textContent = String(slide + 1);
             }
           }}
         >
@@ -254,7 +252,7 @@ export default function Services() {
         </div>
 
         <p className="mono-label mt-4 text-center text-muted-foreground sm:hidden">
-          Swipe &middot; {activeSlide + 1} / {services.length}
+          Swipe &middot; <span ref={slideCounterRef}>1</span> / {services.length}
         </p>
 
         {/* Pagination */}
