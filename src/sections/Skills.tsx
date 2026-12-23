@@ -11,6 +11,7 @@ import {
   FaTerminal,
   FaBox,
   FaAws,
+  FaRobot,
 } from "react-icons/fa";
 import {
   SiNextdotjs,
@@ -31,8 +32,11 @@ import {
   SiNpm,
   SiYarn,
   SiApple,
+  SiClaude,
+  SiGooglegemini,
 } from "react-icons/si";
 import { VscAzure, VscVscode } from "react-icons/vsc";
+import { RiOpenaiFill } from "react-icons/ri";
 import RevealText from "@/components/RevealText";
 
 const skillCategories = [
@@ -60,6 +64,18 @@ const skillCategories = [
       { name: "Node.js", icon: SiNodedotjs },
       { name: "Express.js", icon: SiExpress },
       { name: "REST APIs", icon: SiNodedotjs },
+    ],
+  },
+  {
+    id: "ai",
+    title: "AI & Agents",
+    icon: FaRobot,
+    description: "LLM integrations and agent-assisted development",
+    technologies: [
+      { name: "Claude", icon: SiClaude },
+      { name: "ChatGPT", icon: RiOpenaiFill },
+      { name: "Gemini API", icon: SiGooglegemini },
+      { name: "AI Agents", icon: FaRobot },
     ],
   },
   {
@@ -276,13 +292,13 @@ export default function SkillsSection() {
             </div>
 
             {/* Progress dots */}
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-5 flex justify-center gap-4">
               {skillCategories.map((category) => (
                 <button
                   key={category.id}
                   onClick={() => handleCategoryClick(category.id)}
                   aria-label={category.title}
-                  className={`h-[5px] w-[5px] rounded-full transition-all duration-300 ${
+                  className={`relative h-[5px] w-[5px] rounded-full before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] transition-all duration-300 ${
                     activeCategory === category.id
                       ? "scale-125 bg-foreground"
                       : "bg-border hover:bg-foreground/50"

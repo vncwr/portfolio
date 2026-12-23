@@ -5,7 +5,7 @@
 
 /* default (light) values — incredibles.dev inspired monochrome */
 :root {
-  --font-sans: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", system-ui, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0.625rem;
@@ -151,6 +151,19 @@
 }
 
 /* Pill buttons */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 0.4s ease-out;
+}
+
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(150% at 50% 50%); }
+}
+
 .btn-pill {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
@@ -162,6 +175,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   padding: 0.72rem 1.5rem;
   transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   cursor: pointer;

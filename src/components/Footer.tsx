@@ -5,10 +5,10 @@ import RevealText from "@/components/RevealText";
 const socialLinks = [
   { label: "LinkedIn", href: "https://linkedin.com/in/vincepradas" },
   { label: "GitHub", href: "https://github.com/vncwr" },
-  { label: "Facebook", href: "https://facebook.com/vince6910" },
+  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61584353618067" },
   {
     label: "Email",
-    href: "https://mail.google.com/mail/?view=cm&fs=1&to=vincepradas691@gmail.com",
+    href: "https://mail.google.com/mail/?view=cm&fs=1&to=contact@vincewarrenpradas.tech",
   },
 ];
 

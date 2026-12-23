@@ -208,11 +208,12 @@ const principles = [
 
 /* Mini cards that fan out in the "See for yourself" panel */
 const miniProjects = [
-  { name: "Sandra's E-Commerce", x: -120, y: -60, r: -12 },
-  { name: "SmartQuiz", x: 110, y: -90, r: 9 },
-  { name: "NEMSU E-Learning", x: -80, y: 70, r: 7 },
-  { name: "Savince", x: 130, y: 40, r: -8 },
-  { name: "Manga Hook", x: 10, y: 110, r: 14 },
+  { name: "Cropsight", x: -120, y: -70, r: -12 },
+  { name: "TrimFlow", x: 110, y: -95, r: 9 },
+  { name: "ExplorerAI", x: -100, y: 55, r: 7 },
+  { name: "backwyn", x: 130, y: 20, r: -8 },
+  { name: "Knitz", x: 0, y: 115, r: 14 },
+  { name: "anymator", x: 120, y: 125, r: -6 },
 ];
 
 const reveal = {

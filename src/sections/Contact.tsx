@@ -6,8 +6,8 @@ import RevealText from "@/components/RevealText";
 const contactInfo = [
   {
     label: "Email",
-    value: "vincepradas.business@gmail.com",
-    href: "mailto:vincepradas.business@gmail.com",
+    value: "contact@vincewarrenpradas.tech",
+    href: "mailto:contact@vincewarrenpradas.tech",
   },
   {
     label: "Phone",
@@ -32,7 +32,7 @@ const socialLinks = [
   },
   {
     label: "Facebook",
-    href: "https://facebook.com/vince6910",
+    href: "https://www.facebook.com/profile.php?id=61584353618067",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function Contact() {
         Message:
         ${formData.message}`;
 
-    const mailtoLink = `mailto:vincepradas.business@gmail.com?subject=${encodeURIComponent(
+    const mailtoLink = `mailto:contact@vincewarrenpradas.tech?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(emailBody)}`;
 
@@ -123,7 +123,7 @@ export default function Contact() {
         Message:
         ${formData.message || "[Your message here]"}`;
 
-    const emailDetails = `To: vincepradas.business@gmail.com
+    const emailDetails = `To: contact@vincewarrenpradas.tech
         Subject: ${subject}
 
         ${emailBody}`;
@@ -164,7 +164,7 @@ export default function Contact() {
         Message:
         ${formData.message || "[Your message here]"}`;
 
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=vincepradas.business@gmail.com&su=${encodeURIComponent(
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=contact@vincewarrenpradas.tech&su=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(emailBody)}`;
 
@@ -390,10 +390,10 @@ export default function Contact() {
               <p className="text-center text-xs text-muted-foreground">
                 Having trouble? You can also email directly at{" "}
                 <a
-                  href="mailto:vincepradas.business@gmail.com"
+                  href="mailto:contact@vincewarrenpradas.tech"
                   className="underline underline-offset-4"
                 >
-                  vincepradas.business@gmail.com
+                  contact@vincewarrenpradas.tech
                 </a>
               </p>
             </form>

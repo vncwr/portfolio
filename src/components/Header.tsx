@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
 import { ThemeToggleButton } from "./ui/shadcn-io/ToggleButton";
 import { scrollToId } from "@/lib/smooth-scroll";
 import { useTheme } from "next-themes";
@@ -134,12 +133,22 @@ export default function Header() {
     >
       <div className="flex w-full items-center justify-between bg-background/85 px-4 py-3 backdrop-blur-sm sm:px-6">
 
-          <img
-            className="h-9 w-9 transition-[filter] duration-300"
-            src={mlogo}
-            alt="Logo"
-            style={{ filter: resolvedTheme === "dark" ? "invert(1)" : "none" }}
-          />
+          <a
+            href="#hero"
+            aria-label="Back to top"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#hero");
+            }}
+            className="shrink-0 cursor-pointer"
+          >
+            <img
+              className="h-9 w-9 transition-[filter] duration-300"
+              src={mlogo}
+              alt="Logo"
+              style={{ filter: resolvedTheme === "dark" ? "invert(1)" : "none" }}
+            />
+          </a>
 
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -166,32 +175,34 @@ export default function Header() {
           <button
             type="button"
             onClick={() => scrollToSection("#contact")}
-            className="btn-pill btn-pill-solid hidden !px-4 !py-2 sm:inline-flex"
+            className="btn-pill btn-pill-solid !px-4 !py-2 max-md:!hidden"
           >
             Start a conversation
           </button>
           <ThemeToggleButton />
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`border border-border p-2 transition-colors duration-300 hover:border-foreground md:hidden ${
-              menuOpen ? "bg-foreground text-background" : ""
+            type="button"
+            className={`relative h-9 w-9 shrink-0 cursor-pointer rounded-full border transition-colors duration-300 md:hidden ${
+              menuOpen
+                ? "border-foreground bg-foreground text-background"
+                : "border-border text-foreground hover:border-foreground"
             }`}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
           >
-            <div className="relative h-4 w-4">
-              <Menu
-                size={16}
-                className={`absolute inset-0 transition-all duration-300 ${
-                  menuOpen ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"
-                }`}
-              />
-              <X
-                size={16}
-                className={`absolute inset-0 transition-all duration-300 ${
-                  menuOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"
-                }`}
-              />
-            </div>
+            <span
+              aria-hidden="true"
+              className={`absolute left-1/2 top-1/2 h-[1.5px] w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current transition-transform duration-300 motion-reduce:transition-none ${
+                menuOpen ? "rotate-45" : "-mt-[3px]"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute left-1/2 top-1/2 h-[1.5px] w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current transition-transform duration-300 motion-reduce:transition-none ${
+                menuOpen ? "-rotate-45" : "mt-[3px]"
+              }`}
+            />
           </button>
         </div>
       </div>
@@ -225,7 +236,7 @@ export default function Header() {
                         e.preventDefault();
                         setTimeout(() => scrollToSection(item.href), 150);
                       }}
-                      className={`mono-label block w-full py-2.5 text-right transition-opacity duration-200 ${
+                      className={`mono-label block w-full py-3 text-right transition-opacity duration-200 ${
                         active ? "opacity-100 underline underline-offset-4" : "opacity-55 hover:opacity-100"
                       }`}
                     >

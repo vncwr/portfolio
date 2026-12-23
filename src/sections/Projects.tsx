@@ -1,26 +1,11 @@
 "use client";
+import { PINNED, useGithubRepos } from "@/lib/github";
 import { motion } from "@/lib/gsap-motion";
 import { useCallback, useMemo, useRef, useState } from "react";
 import RevealText from "@/components/RevealText";
 import LatestWorks from "@/components/LatestWorks";
 
-const projectCards = [
-  {
-    title: "Nemsu E-Learning Environment API",
-    description:
-      "North Eastern Mindanao State University E-Learning Enviroment Server",
-    tech: ["Node.js", "TypeScript", "Express.js", "SQLite", "Azure", "Namecheap DNS"],
-    status: "In Progress",
-    url: "https://github.com/1vxw/nemsuee-server",
-  },
-  {
-    title: "Nemsu E-Learning Environment Frontend",
-    description:
-      "North Eastern Mindanao State University E-Learning Enviroment Frontend",
-    tech: ["React", "TypeScript", "Tailwind v4", "Vite", "Azure", "Namecheap DNS"],
-    status: "In Progress",
-    url: "https://github.com/1vxw/nemsuee-client",
-  },
+const curatedProjects = [
   {
     title: "Sandra's: Mobile Only E-Commerce Platform",
     description: "Full-stack e-commerce platform with React and Tailwind v4.",
@@ -52,27 +37,12 @@ const projectCards = [
     url: "https://quiz-gen-be-c5bmh0azcycyg8gz.southeastasia-01.azurewebsites.net/quizzes",
   },
   {
-    title: "Madrid Government Website API",
-    description: "A RESTful API for Madrid's Government Website",
-    tech: ["SQLite", "Express.js", "Azure", "TypeScript"],
-    status: "In Progess",
-    url: "https://github.com/1vxw/madridsds_gov_website_api",
-  },
-  {
     title: "Savince: Savings Tracker APP",
     description:
       "Savince is an ultimate savings app designed to help you achieve your financial goals, built with Appwrite and AWS S3 for storage.",
     tech: ["React Native", "Appwrite", "AWS S3", "Nativewind"],
     status: "Completed",
     url: "https://apkpure.com/p/com.savings.manager",
-  },
-  {
-    title: "AI OCR Desktop Overlay",
-    description:
-      "A desktop application that lets you take a screenshot, extract questions from the image using OCR, and get instant AI-generated answers using Google Gemini. Built with Electron, Tesseract.js, and Google GenAI.",
-    tech: ["Google Gemini", "Electron", "Tesseract.js", "Google GenAI"],
-    status: "In Progress",
-    url: "https://github.com/1vxw/AI_OCR_DESKTOPAPP",
   },
   {
     title: "Facebook Messenger AI Chatbot",
@@ -83,65 +53,11 @@ const projectCards = [
     url: "https://vance.api-vincepradas.site",
   },
   {
-    title: "Card Wars Kingdom Reversed Engineered Server",
-    description:
-      "A reversed-engineered server for Card Wars Kingdom, designed for version 1.0.17 but it should also work with 1.19.1 available here: https://github.com/shishkabob27/CardWarsKingdom.",
-    tech: ["Python", "JavaScript", "SQLite", "Azure App Services", "Namecheap DNS"],
-    status: "In Progress",
-    url: "https://github.com/1vxw/cardwars-kingdom-custom-server",
-  },
-  {
-    title: "Dating Site REST API",
-    description:
-      "A RESTful API for a dating platform, enabling user authentication, profile management, and messaging functionalities.",
-    tech: ["Node.js", "Express.js", "MongoDB", "Multer", "Socket.io"],
-    status: "In Progress",
-    url: "https://github.com/1vxw/datingsite-backend",
-  },
-  {
-    title: "Manga Reading Platform",
-    description:
-      "An API for accessing a vast repository of manga data freely. Manga Hook is designed to streamline the process of retrieving manga information, offering features such as search, fetching all manga, fetching a single manga, retrieving manga chapters, and obtaining images from a specific chapter.",
-    tech: ["Node.js", "Express.js", "TypeScript"],
-    status: "Completed",
-    url: "https://github.com/1vxw/mangaweb",
-  },
-  {
     title: "Simple Blog Website",
     description: "My first project with node.js and mongodb",
     tech: ["Node.js", "Express.js", "MongoDB", "EJS"],
     status: "Completed",
     url: "https://write-em.vercel.app",
-  },
-  {
-    title: "CSWEEK HACKATHON PROJECT",
-    description:
-      "An E-Commerce platform designed to address SDG #2: Zero Hunger, which placed 2nd in VSU's Computer Science Week.",
-    tech: ["MongoDB", "Express.js", "Node.js", "Azure", "Multer", "AWS S3"],
-    status: "Completed",
-    url: "https://github.com/1vxw/csweekhackathon",
-  },
-  {
-    title: "My Website Portfolio",
-    description: "A portfolio of my web projects and development work.",
-    tech: ["Next.js", "TypeScript", "Tailwind v4", "Vercel", "Animation Libraries"],
-    status: "Completed",
-    url: "https://github.com/1vxw/csweekhackathon",
-  },
-  {
-    title: "E-commerce Admin Web Panel",
-    description: "An admin page for an ecommerce website using react (front-end)",
-    tech: ["JavaSctipt", "TypeScript", "CSS", "SCSS"],
-    status: "Completed",
-    url: "https://github.com/1vxw/EcommerceWeb-Admin",
-  },
-  {
-    title: "MY GITHUB ACCOUNT",
-    description:
-      "A collection of my projects, featuring scripts for automation and other tools.",
-    tech: ["Github"],
-    status: "Github",
-    url: "https://github.com/1vxw",
   },
 ];
 
@@ -156,6 +72,31 @@ export default function Project() {
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const projectsPerPage = 6;
+  const repos = useGithubRepos();
+
+  // Pinned repos lead. The newest five already appear in LatestWorks above.
+  const projectCards = useMemo(() => {
+    const all = repos ?? [];
+    const pinned = PINNED.flatMap((name) =>
+      all.filter((repo) => repo.full_name === name)
+    );
+    const others = all.slice(5).filter((repo) => !pinned.includes(repo));
+    const toCard = (repo: (typeof all)[number], status: string) => ({
+      title: repo.name,
+      description: repo.description ?? "Source code available on GitHub.",
+      tech: [repo.language, ...(repo.topics ?? []).slice(0, 4)].filter(
+        (t): t is string => Boolean(t)
+      ),
+      status,
+      url: repo.homepage || repo.html_url,
+    });
+
+    return [
+      ...pinned.map((repo) => toCard(repo, "Pinned")),
+      ...curatedProjects,
+      ...others.map((repo) => toCard(repo, "GitHub")),
+    ];
+  }, [repos]);
 
   const { totalPages, currentProjects, startIndex } = useMemo(() => {
     const computedTotalPages = Math.ceil(projectCards.length / projectsPerPage);
@@ -166,7 +107,7 @@ export default function Project() {
       currentProjects: projectCards.slice(start, start + projectsPerPage),
       startIndex: start,
     };
-  }, [currentPage, projectsPerPage]);
+  }, [currentPage, projectsPerPage, projectCards]);
 
   const paginationPages = useMemo(
     () => Array.from({ length: totalPages }, (_, i) => i + 1),
@@ -195,7 +136,7 @@ export default function Project() {
             ( 02 ) — Work
           </motion.p>
           <RevealText className="font-display mt-6 max-w-3xl text-5xl sm:text-6xl md:text-7xl">
-            Latest deliveries.
+            Recent work.
           </RevealText>
           <motion.p
             className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
@@ -226,7 +167,11 @@ export default function Project() {
                 }}
                 viewport={{ once: true, margin: "-60px" }}
                 onClick={() => handleCardClick(project.url!)}
-                className="group flex h-full cursor-pointer flex-col border-t border-border pt-5"
+                className={`group flex h-full cursor-pointer flex-col pt-5 ${
+                  project.status === "Pinned"
+                    ? "border-t-2 border-foreground"
+                    : "border-t border-border"
+                }`}
               >
                 <div className="mono-label flex items-center justify-between text-muted-foreground">
                   <span>{String(startIndex + index + 1).padStart(2, "0")}</span>
